@@ -2,6 +2,7 @@
 # Fetches the shader libraries into <output>/ (default build/Shaders):
 #   shaders_slang/    current libretro/slang-shaders (or SLANG_SHADERS_REF)
 #   rc/retro crisis/  newest release of RetroCrisis/Retro-Crisis-GDV-NTSC (or RETRO_CRISIS_TAG)
+#   extras/           presets that come with MacGlass (repo folder extras/, e.g. FakeHDR)
 # Same layout as RetroArch/DeckGlass, so Retro Crisis' "../../../shaders_slang/..." paths resolve.
 # Needs the GitHub CLI (gh) for the Retro Crisis release.
 set -euo pipefail
@@ -43,13 +44,16 @@ fi
 mv "$RC_DIR" "$OUT/rc/retro crisis"
 gh api "repos/$RC_REPO/contents/LICENSE?ref=$TAG" -H "Accept: application/vnd.github.raw" > "$OUT/rc/LICENSE" || true
 
+# Extras that come with MacGlass
+cp -R "$ROOT/extras" "$OUT/extras"
+
 find "$OUT" \( -name '__MACOSX' -o -name '._*' -o -name '.DS_Store' \) -prune -exec rm -rf {} +
 cat > "$OUT/VERSIONS.txt" <<VERS
 libretro/slang-shaders $SLANG_COMMIT
 $RC_REPO $TAG
 VERS
 cat "$OUT/VERSIONS.txt"
-echo "presets: RetroArch $(find "$OUT/shaders_slang" -name '*.slangp' | wc -l), Retro Crisis $(find "$OUT/rc" -name '*.slangp' | wc -l)"
+echo "presets: RetroArch $(find "$OUT/shaders_slang" -name '*.slangp' | wc -l), Retro Crisis $(find "$OUT/rc" -name '*.slangp' | wc -l), Extras $(find "$OUT/extras" -name '*.slangp' | wc -l)"
 rm -rf "$TMP"
 if [ "$(find "$OUT/rc" -name '*.slangp' | wc -l)" -eq 0 ]; then
   echo "error: no Retro Crisis presets found" >&2

@@ -33,10 +33,12 @@ ScreenCaptureKit ─► preprocess (crop, Pixel Size, Bilinear Filter) ─► li
 
 ## Shaders
 
-Shader > Choose from Library... (⌘L) opens a browser with three top folders (as in ShaderGlass, imported shaders appear under **Imported**):
+Shader > Choose from Library... (⌘L) opens a browser with four top folders (as in ShaderGlass, imported shaders appear under **Imported**):
 
 - **RetroArch:** the current [libretro slang-shaders](https://github.com/libretro/slang-shaders), including Mega Bezel. HDR shaders, test patterns and source-only folders are hidden.
 - **Retro_Crisis:** the newest release of [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3).
+- **Extras:** presets that come with MacGlass:
+  - **FakeHDR:** a slang port of FakeHDR from [SweetFX](https://github.com/CeeJayDK/SweetFX) by CeeJay.dk (MIT). It mimics an HDR look – more depth and local contrast – without a depth buffer, for any game or app. It works at full resolution: set **Pixel Size** to **x1**. Sliders: Power, Radius 1, Radius 2 (stronger and brighter).
 - **Imported:** shaders imported in this session, as in ShaderGlass. Shader > Import custom... loads a `.slangp` or `.slang` from where it is; nothing is copied. Shader > Recent imports remembers the last 20 imports (entries that can no longer be loaded are removed), and profiles store the path. To get rid of an imported shader, just stop using it or delete the file yourself.
 
 Presets that point to RetroArch's shader folder (`shaders_slang/...`), such as presets saved in RetroArch or by Retro Crisis, find those files in the bundled libretro shaders automatically. Windows paths and letter case are handled too.
@@ -89,10 +91,13 @@ GitHub Actions (`.github/workflows/build.yml`) builds and tests every push on a 
 
 - [ShaderGlass](https://github.com/mausimus/ShaderGlass) by mausimus (GPL-3.0): the original for Windows. MacGlass follows its menus and options; the option tables and parts of the processing logic are derived from ShaderGlass, Copyright (C) 2021-2025 mausimus.
 - [librashader](https://github.com/SnowflakePowered/librashader) by Ronny Chan (MPL-2.0 / GPL-3.0): shader runtime.
-- [libretro slang-shaders](https://github.com/libretro/slang-shaders) and [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC): the shaders, licensed by their authors.
+- [librashader C headers](https://github.com/SnowflakePowered/librashader) (MIT), in `Sources/LibraBridge/vendor`.
+- [libretro slang-shaders](https://github.com/libretro/slang-shaders): the bundled RetroArch shaders, licensed by their respective authors (see each file).
+- [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3.0): the bundled Retro Crisis presets.
+- **FakeHDR** (Extras): from [SweetFX](https://github.com/CeeJayDK/SweetFX) by Christian Cann Schuldt Jensen ~ CeeJay.dk, MIT license (`extras/LICENSE-SweetFX.txt`, also in the app's Licenses folder). Ported to slang for MacGlass.
 - [DeckGlass](https://github.com/lumen-tools/DeckGlass) and [RetroVisor](https://github.com/dirkwhoffmann/RetroVisor) for ideas on the shader browser, path resolution and capture.
 
-Not affiliated with ShaderGlass, libretro, RetroArch or Retro Crisis. MacGlass was developed with the help of Claude (AI).
+Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis or SweetFX. MacGlass was developed with the help of Claude (AI).
 
 ## License
 

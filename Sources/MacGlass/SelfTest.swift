@@ -41,7 +41,10 @@ enum SelfTest {
         let rcCount = library.root.folders.first { $0.name == ShaderLibrary.retroCrisisName }?.allPresets().count ?? 0
         check(raCount > 100, "RetroArch library has presets (\(raCount))")
         check(rcCount > 0, "Retro_Crisis library has presets (\(rcCount))")
-        check(library.root.folders.map(\.name) == ["RetroArch", "Retro_Crisis", "Imported"], "browser shows RetroArch, Retro_Crisis and Imported")
+        let exCount = library.root.folders.first { $0.name == ShaderLibrary.extrasName }?.allPresets().count ?? 0
+        check(exCount > 0, "Extras library has presets (\(exCount))")
+        check(library.root.folders.map(\.name) == ["RetroArch", "Retro_Crisis", "Extras", "Imported"],
+              "browser shows RetroArch, Retro_Crisis, Extras and Imported")
 
         // Path resolution: a custom preset pointing at RetroArch's shader folder.
         let custom = customRoot.appendingPathComponent("test")
@@ -116,7 +119,8 @@ enum SelfTest {
         guard loadError == nil else { return finish() }
         let pattern = testPattern(device: device, width: 640, height: 480)
         var required: [PresetEntry] = ["RetroArch/crt/crt-geom.slangp", "RetroArch/crt/newpixie-crt.slangp",
-                                       "RetroArch/crt/crt-geom-deluxe.slangp", "RetroArch/crt/crt-guest-advanced.slangp"]
+                                       "RetroArch/crt/crt-geom-deluxe.slangp", "RetroArch/crt/crt-guest-advanced.slangp",
+                                       "Extras/FakeHDR.slangp"]
             .compactMap { library.preset(forKey: $0) }
         let rc = library.root.folders.first { $0.name == ShaderLibrary.retroCrisisName }?.allPresets() ?? []
         required += rc.prefix(2)

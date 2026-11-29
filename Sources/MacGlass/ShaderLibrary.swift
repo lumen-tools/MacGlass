@@ -49,6 +49,8 @@ enum ShaderLibraryError: LocalizedError {
 final class ShaderLibrary {
     static let retroArchName = "RetroArch"
     static let retroCrisisName = "Retro_Crisis"
+    /// Presets that come with MacGlass (repo folder extras/, e.g. FakeHDR).
+    static let extrasName = "Extras"
     static let customName = "Imported" // as in ShaderGlass
     static let legacyCustomName = "Custom_Shader" // MacGlass 0.1.0-0.1.8
 
@@ -61,6 +63,7 @@ final class ShaderLibrary {
     let bundledRoot: URL
     let retroArchRoot: URL
     let retroCrisisRoot: URL
+    let extrasRoot: URL
     /// Imported shaders (Shader > Import custom...), shown in the "Imported" folder. Like ShaderGlass,
     /// MacGlass does not copy them: they are loaded from where they are.
     private(set) var imports: [String] = []
@@ -92,6 +95,7 @@ final class ShaderLibrary {
         // Same layout as RetroArch / DeckGlass, so Retro Crisis' "../../../shaders_slang/..." paths resolve as written.
         retroArchRoot = bundledRoot.appendingPathComponent("shaders_slang", isDirectory: true)
         retroCrisisRoot = bundledRoot.appendingPathComponent("rc/retro crisis", isDirectory: true)
+        extrasRoot = bundledRoot.appendingPathComponent("extras", isDirectory: true)
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
         resolvedRoot = caches.appendingPathComponent("MacGlass/resolved", isDirectory: true)
@@ -99,7 +103,8 @@ final class ShaderLibrary {
 
     var libraries: [(String, URL)] {
         [(ShaderLibrary.retroArchName, retroArchRoot),
-         (ShaderLibrary.retroCrisisName, retroCrisisRoot)]
+         (ShaderLibrary.retroCrisisName, retroCrisisRoot),
+         (ShaderLibrary.extrasName, extrasRoot)]
     }
 
     // MARK: - Scanning
