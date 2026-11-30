@@ -135,6 +135,9 @@ enum SelfTest {
         for p in required {
             renderPreset(p, library: library, renderer: renderer, input: pattern, outDir: outDir, required: true)
         }
+        if let snes = library.preset(forKey: "Lola_Retro/systems/curved/snes.slangp") {
+            loadWhileBusyTest(renderer: renderer, preset: snes, library: library)
+        }
         // A random sample of further presets (informational; some presets are known to be broken in librashader).
         var sample = library.allPresets.filter { !$0.key.contains("/bezel/") }.shuffled().prefix(8)
         sample.append(contentsOf: rc.dropFirst(2).shuffled().prefix(2))
@@ -191,6 +194,35 @@ enum SelfTest {
                 note("could not render \(label): \(error ?? "no image")")
             }
         }
+    }
+
+    /// A shader that renders slower than new frames arrive (Lola Retro on a big window) must not keep the
+    /// render queue to itself: loading another preset has to get its turn ("loading" forever before).
+    private static func loadWhileBusyTest(renderer: Renderer, preset: PresetEntry, library: ShaderLibrary) {
+        guard let path = try? library.loadablePath(for: preset.url) else { check(false, "busy load: path"); return }
+        final class Flag { let lock = NSLock(); var on = true
+            var value: Bool { lock.lock(); defer { lock.unlock() }; return on }
+            func stop() { lock.lock(); on = false; lock.unlock() } }
+        let running = Flag()
+        renderer.renderQueue.sync { renderer.frameOverride = { usleep(25_000) } } // 25 ms per frame
+        let feeder = Thread {
+            while running.value { renderer.tick(); usleep(5_000) }                // a new frame every 5 ms
+        }
+        feeder.start()
+        usleep(200_000)
+        let sem = DispatchSemaphore(value: 0)
+        var loaded = false
+        let start = Date()
+        renderer.loadPreset(at: path, values: [:]) { r in
+            if case .success = r { loaded = true }
+            sem.signal()
+        }
+        let timedOut = sem.wait(timeout: .now() + 60) == .timedOut
+        running.stop()
+        usleep(200_000)
+        renderer.renderQueue.sync { renderer.frameOverride = nil }
+        check(!timedOut && loaded, String(format: "load a preset while frames arrive faster than they render (%@ after %.1f s)",
+                                          timedOut ? "timed out" : "done", Date().timeIntervalSince(start)))
     }
 
     /// Parameter window: preset values (incl. #reference) and declaration order.

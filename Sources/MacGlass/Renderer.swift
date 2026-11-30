@@ -63,6 +63,8 @@ final class Renderer {
     private let linearSampler: MTLSamplerState
 
     weak var layer: CAMetalLayer?
+    /// Self-test only: replaces renderFrame() (e.g. to simulate a shader slower than the capture rate).
+    var frameOverride: (() -> Void)?
 
     // Shared state (guarded by `lock`).
     private let lock = NSLock()
@@ -222,7 +224,7 @@ final class Renderer {
         lock.unlock()
         renderQueue.async { [self] in
             while true {
-                autoreleasepool { renderFrame() }
+                autoreleasepool { if let f = frameOverride { f() } else { renderFrame() } }
                 lock.lock()
                 if pending {
                     pending = false
