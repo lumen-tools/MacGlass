@@ -31,11 +31,14 @@ enum PresetParams {
         return info
     }
 
-    /// Sorts librashader's parameters by declaration order; unknown names keep their order at the end.
+    /// librashader lists a parameter once per pass that uses it: keeps the first of each name and sorts
+    /// them by declaration order; unknown names keep their order at the end.
     static func ordered<P: MGShaderParameterLike>(_ params: [P], order: [String]) -> [Int] {
         var rank: [String: Int] = [:]
         for (i, n) in order.enumerated() where rank[n] == nil { rank[n] = i }
-        return params.indices.sorted { a, b in
+        var seen = Set<String>()
+        let unique = params.indices.filter { seen.insert(params[$0].paramName).inserted }
+        return unique.sorted { a, b in
             let ra = rank[params[a].paramName] ?? Int.max, rb = rank[params[b].paramName] ?? Int.max
             return ra != rb ? ra < rb : a < b
         }

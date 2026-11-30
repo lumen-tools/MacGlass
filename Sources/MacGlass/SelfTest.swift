@@ -205,8 +205,10 @@ enum SelfTest {
               "declaration order: \(c.order.count) parameters, Cable (\(ci)) before Curvature (\(gi))")
         if let p = MGFilterChain.parameters(presetPath: curved.path, error: nil) {
             let sorted = PresetParams.ordered(p, order: c.order).map { p[$0].name }
-            check(sorted.count == p.count && Array(sorted.prefix(3)) == Array(c.order.filter { n in p.contains { $0.name == n } }.prefix(3)),
-                  "librashader parameters sorted by declaration: \(sorted.prefix(4).joined(separator: ", "))")
+            let unique = Set(p.map { $0.name })
+            check(sorted.count == unique.count && Set(sorted) == unique
+                  && Array(sorted.prefix(3)) == Array(c.order.filter { unique.contains($0) }.prefix(3)),
+                  "librashader parameters (\(p.count) incl. one per pass) deduplicated and sorted: \(sorted.count), \(sorted.prefix(4).joined(separator: ", "))")
         }
         // #reference: the referencing preset's own value wins
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("mg-ref-test", isDirectory: true)
