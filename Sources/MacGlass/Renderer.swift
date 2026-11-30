@@ -222,20 +222,24 @@ final class Renderer {
         }
         busy = true
         lock.unlock()
-        renderQueue.async { [self] in
-            while true {
-                autoreleasepool { if let f = frameOverride { f() } else { renderFrame() } }
-                lock.lock()
-                if pending {
-                    pending = false
-                    lock.unlock()
-                    continue
-                }
-                busy = false
-                lock.unlock()
-                break
-            }
+        renderQueue.async { [self] in renderPass() }
+    }
+
+    /// Renders one frame. If a new frame arrived meanwhile, the next one is queued behind any work that
+    /// is already waiting on the render queue (loading a preset), instead of rendering on at once: with a
+    /// shader slower than the capture rate, frames would otherwise keep the queue to themselves and a
+    /// preset load would wait forever ("loading" never ends).
+    private func renderPass() {
+        autoreleasepool { if let f = frameOverride { f() } else { renderFrame() } }
+        lock.lock()
+        if pending {
+            pending = false
+            lock.unlock()
+            renderQueue.async { [self] in renderPass() }
+            return
         }
+        busy = false
+        lock.unlock()
     }
 
     // MARK: - Geometry (ShaderGlass::Process)
