@@ -68,6 +68,9 @@ final class Renderer {
     private let lock = NSLock()
     private var params = RenderParams()
     private var latestFrame: CaptureFrame?
+    /// Parameter changes from the UI, applied on the render queue right before the next frame,
+    /// so dragging a slider never waits for a frame of a heavy shader.
+    private var pendingParams: [String: Float] = [:]
     private var chain: MGFilterChain?
     private var snapshotRequest: ((CGImage?) -> Void)?
 
@@ -169,6 +172,7 @@ final class Renderer {
             }
             for (name, value) in values { newChain.setParameter(name, value: value) }
             lock.lock()
+            pendingParams.removeAll() // changes meant for the old shader
             let old = chain
             chain = newChain
             lock.unlock()
@@ -191,11 +195,12 @@ final class Renderer {
         }
     }
 
-    /// Thread-safe (libra_mtl_filter_chain_set_param).
+    /// Called from the main thread; the value is applied on the render queue before the next frame.
     func setParameter(_ name: String, value: Float) {
         lock.lock()
-        chain?.setParameter(name, value: value)
+        pendingParams[name] = value
         lock.unlock()
+        tick()
     }
 
     func requestSnapshot(_ completion: @escaping (CGImage?) -> Void) {
@@ -332,7 +337,10 @@ final class Renderer {
         let currentChain = chain
         let snapshot = snapshotRequest
         snapshotRequest = nil
+        let changes = pendingParams
+        pendingParams.removeAll()
         lock.unlock()
+        for (name, value) in changes { currentChain?.setParameter(name, value: value) }
 
         guard let layer, let frame else { snapshot?(nil); return }
         if p.paused && snapshot == nil { return }

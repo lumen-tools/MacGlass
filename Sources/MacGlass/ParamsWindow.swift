@@ -7,6 +7,7 @@ final class ParamsWindowController: NSWindowController {
     private let stack = NSStackView()
     private var parameters: [MGShaderParameter] = []
     private var values: [String: Float] = [:]
+    private var defaults: [String: Float] = [:]
     private var sliders: [String: (NSSlider, NSTextField)] = [:]
     var onChange: ((String, Float) -> Void)?
     var onReset: (() -> Void)?
@@ -59,40 +60,37 @@ final class ParamsWindowController: NSWindowController {
         ])
     }
 
-    func show(presetName: String, parameters: [MGShaderParameter], values: [String: Float]) {
+    func show(presetName: String, parameters: [MGShaderParameter], values: [String: Float],
+              defaults: [String: Float] = [:]) {
         window?.title = "Shader Parameters - \(presetName)"
-        self.parameters = parameters
+        // As in WinGlass: entries with min == max ("--- Source ---" etc.) are only headings in the
+        // shader and are not shown.
+        self.parameters = parameters.filter { $0.maximum > $0.minimum }
         self.values = values
+        self.defaults = defaults
         sliders.removeAll()
         for v in stack.arrangedSubviews {
             stack.removeArrangedSubview(v)
             v.removeFromSuperview()
         }
-        if parameters.isEmpty {
+        if self.parameters.isEmpty {
             stack.addArrangedSubview(NSTextField(labelWithString: "This shader has no parameters."))
             return
         }
-        for p in parameters {
-            let value = values[p.name] ?? p.initial
+        for p in self.parameters {
+            // shown value: changed by the user, else the preset's own value, else the shader default
+            let value = values[p.name] ?? defaults[p.name] ?? p.initial
             let label = NSTextField(labelWithString: p.label.trimmingCharacters(in: .whitespaces))
             label.lineBreakMode = .byTruncatingTail
             label.toolTip = p.name
             label.translatesAutoresizingMaskIntoConstraints = false
             label.widthAnchor.constraint(equalToConstant: 230).isActive = true
 
-            let isSeparator = p.minimum == p.maximum
-            let slider = NSSlider(value: Double(value), minValue: Double(p.minimum), maxValue: Double(max(p.maximum, p.minimum)),
+            // no tick marks: same look for every slider; values snap to the step in sliderMoved
+            let slider = NSSlider(value: Double(value), minValue: Double(p.minimum), maxValue: Double(p.maximum),
                                   target: self, action: #selector(sliderMoved(_:)))
             slider.identifier = NSUserInterfaceItemIdentifier(p.name)
             slider.isContinuous = true
-            slider.isEnabled = !isSeparator
-            if p.step > 0 && p.maximum > p.minimum {
-                let ticks = Int(((p.maximum - p.minimum) / p.step).rounded()) + 1
-                if ticks >= 2 && ticks <= 41 {
-                    slider.numberOfTickMarks = ticks
-                    slider.allowsTickMarkValuesOnly = true
-                }
-            }
             slider.translatesAutoresizingMaskIntoConstraints = false
             slider.widthAnchor.constraint(equalToConstant: 180).isActive = true
 
@@ -101,10 +99,9 @@ final class ParamsWindowController: NSWindowController {
             text.translatesAutoresizingMaskIntoConstraints = false
             text.widthAnchor.constraint(equalToConstant: 56).isActive = true
 
-            let row = NSStackView(views: isSeparator ? [label] : [label, slider, text])
+            let row = NSStackView(views: [label, slider, text])
             row.orientation = .horizontal
             row.spacing = 8
-            if isSeparator { label.font = NSFont.boldSystemFont(ofSize: NSFont.systemFontSize) }
             stack.addArrangedSubview(row)
             sliders[p.name] = (slider, text)
         }

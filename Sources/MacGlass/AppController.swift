@@ -33,6 +33,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
     var currentPreset: PresetEntry?
     var parameters: [MGShaderParameter] = []
     var paramValues: [String: Float] = [:]
+    /// Values the preset itself sets (incl. #reference); Reset goes back to these, not to the shader defaults.
+    var presetDefaults: [String: Float] = [:]
+    private var saveParamsWork: DispatchWorkItem?
     var loadingPreset: String?
     var browser: BrowserWindowController?
     var paramsWindow: ParamsWindowController?
@@ -666,13 +669,18 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             switch result {
             case .success(let params):
                 self.currentPreset = preset
-                self.parameters = params
+                // librashader lists parameters in its own order and with the shaders' default values:
+                // sort them as the shaders declare them and take the preset's own values as defaults.
+                let info = PresetParams.read(path)
+                self.presetDefaults = info.values
+                self.parameters = PresetParams.ordered(params, order: info.order).map { params[$0] }
                 let names = Set(params.map { $0.name })
                 self.paramValues = values.filter { names.contains($0.key) }
                 self.lastChainError = nil
                 self.defaults.set(preset.key, forKey: "Last Preset")
                 self.saveParams()
-                self.paramsWindow?.show(presetName: preset.name, parameters: params, values: self.paramValues)
+                self.paramsWindow?.show(presetName: preset.name, parameters: self.parameters, values: self.paramValues,
+                                        defaults: self.presetDefaults)
                 completion?(true)
             case .failure(let error):
                 self.alert("Could not load \(preset.name)", error.localizedDescription)
@@ -686,14 +694,19 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
     func setParameter(_ name: String, _ value: Float) {
         paramValues[name] = value
         renderer.setParameter(name, value: value)
-        saveParams()
+        // saving on every slider step makes dragging stutter: save once the slider rests
+        saveParamsWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.saveParams() }
+        saveParamsWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)
     }
 
     func resetParameters() {
         paramValues.removeAll()
-        for p in parameters { renderer.setParameter(p.name, value: p.initial) }
+        for p in parameters { renderer.setParameter(p.name, value: presetDefaults[p.name] ?? p.initial) }
         saveParams()
-        paramsWindow?.show(presetName: currentPreset?.name ?? "", parameters: parameters, values: [:])
+        paramsWindow?.show(presetName: currentPreset?.name ?? "", parameters: parameters, values: [:],
+                           defaults: presetDefaults)
     }
 
     private func saveParams() {
@@ -731,7 +744,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             w.onReset = { [weak self] in self?.resetParameters() }
             paramsWindow = w
         }
-        paramsWindow?.show(presetName: currentPreset?.name ?? "", parameters: parameters, values: paramValues)
+        paramsWindow?.show(presetName: currentPreset?.name ?? "", parameters: parameters, values: paramValues,
+                           defaults: presetDefaults)
         paramsWindow?.showWindow(nil)
     }
 

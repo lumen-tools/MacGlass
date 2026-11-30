@@ -104,6 +104,8 @@ enum SelfTest {
             }
         }
 
+        presetParamsTest(library: library)
+
         // Metal
         guard let device = MTLCreateSystemDefaultDevice() else {
             note("No Metal device on this machine - skipping render tests.")
@@ -189,6 +191,31 @@ enum SelfTest {
                 note("could not render \(label): \(error ?? "no image")")
             }
         }
+    }
+
+    /// Parameter window: preset values (incl. #reference) and declaration order.
+    private static func presetParamsTest(library: ShaderLibrary) {
+        let curved = library.lolaRetroRoot.appendingPathComponent("systems/curved/snes.slangp")
+        let flat = library.lolaRetroRoot.appendingPathComponent("systems/flat/snes.slangp")
+        let c = PresetParams.read(curved), f = PresetParams.read(flat)
+        check(c.values["LR_CURV_X"] == 0.045 && f.values["LR_CURV_X"] == 0,
+              "preset values: Lola snes curvature curved \(c.values["LR_CURV_X"] ?? -1), flat \(f.values["LR_CURV_X"] ?? -1)")
+        let ci = c.order.firstIndex(of: "LR_CABLE") ?? -1, gi = c.order.firstIndex(of: "LR_CURV_X") ?? -1
+        check(c.order.count >= 30 && ci >= 0 && gi > ci,
+              "declaration order: \(c.order.count) parameters, Cable (\(ci)) before Curvature (\(gi))")
+        if let p = MGFilterChain.parameters(presetPath: curved.path, error: nil) {
+            let sorted = PresetParams.ordered(p, order: c.order).map { p[$0].name }
+            check(sorted.count == p.count && Array(sorted.prefix(3)) == Array(c.order.filter { n in p.contains { $0.name == n } }.prefix(3)),
+                  "librashader parameters sorted by declaration: \(sorted.prefix(4).joined(separator: ", "))")
+        }
+        // #reference: the referencing preset's own value wins
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("mg-ref-test", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let base = dir.appendingPathComponent("base.slangp"), child = dir.appendingPathComponent("child.slangp")
+        try? "shaders = 1\nshader0 = x.slang\nA = 1.0\nB = \"2.5\"\n".write(to: base, atomically: true, encoding: .utf8)
+        try? "#reference \"base.slangp\"\nA = 3.0\n".write(to: child, atomically: true, encoding: .utf8)
+        let r = PresetParams.read(child)
+        check(r.values["A"] == 3 && r.values["B"] == 2.5, "#reference: A \(r.values["A"] ?? -1) (3), B \(r.values["B"] ?? -1) (2.5)")
     }
 
     /// Bilinear Filter: a 1-pixel checkerboard at Pixel Size x2 must average to grey (footprint), while
