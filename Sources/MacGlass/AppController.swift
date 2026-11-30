@@ -37,6 +37,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
     var presetDefaults: [String: Float] = [:]
     private var saveParamsWork: DispatchWorkItem?
     var loadingPreset: String?
+    /// Newest preset chosen while another one was still loading; loaded right after it.
+    private var pendingLoad: (preset: PresetEntry, values: [String: Float], completion: ((Bool) -> Void)?)?
     var browser: BrowserWindowController?
     var paramsWindow: ParamsWindowController?
 
@@ -653,6 +655,16 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             completion?(FileManager.default.fileExists(atPath: preset.url.path))
             return
         }
+        if loadingPreset != nil {
+            // A preset is still compiling (big ones like Lola Retro take seconds). Starting a second load
+            // now would queue up behind it and could remove its working files (resolved copies), so only
+            // the newest choice is loaded once the current one is done.
+            pendingLoad?.completion?(false)
+            pendingLoad = (preset, values, completion)
+            loadingPreset = preset.name
+            updateTitle()
+            return
+        }
         let path: URL
         do {
             path = try library.loadablePath(for: preset.url)
@@ -685,6 +697,12 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             case .failure(let error):
                 self.alert("Could not load \(preset.name)", error.localizedDescription)
                 completion?(false)
+            }
+            if let next = self.pendingLoad {
+                // another preset was chosen while this one loaded: load the newest choice now
+                self.pendingLoad = nil
+                self.loadPreset(next.preset, values: next.values, completion: next.completion)
+                return
             }
             self.browser?.select(key: self.currentPreset?.key ?? "")
             self.updateTitle()

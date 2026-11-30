@@ -92,8 +92,9 @@ jobs:
           fi
           { cat "$NOTES"; echo; echo "### Bundled"; echo; echo '```'; cat build/SHADER-VERSIONS.txt; \
             echo "SnowflakePowered/librashader ${{ steps.v.outputs.librashader }}"; echo '```'; } > build/notes.md
-          FLAGS="--latest"
-          case "$VERSION" in *-*) FLAGS="--prerelease" ;; esac
+          # always a draft: only the owner sees it until it is published after testing
+          FLAGS="--draft"
+          case "$VERSION" in *-*) FLAGS="--draft --prerelease" ;; esac
           gh release create "v$VERSION" "build/MacGlass-$VERSION.zip" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Version $VERSION" --notes-file build/notes.md $FLAGS

@@ -10,4 +10,5 @@ MacGlass ist eine eigenständige macOS-App (Swift, Metal, librashader), angelehn
   - Keine Links auf mausimus' Seiten außer in den Credits (`README.md`).
   - Code oder Tabellen, die aus ShaderGlass übernommen oder abgeleitet werden, bekommen oben in der Datei den Hinweis „Portions derived from ShaderGlass (https://github.com/mausimus/ShaderGlass), Copyright (C) 2021-2025 mausimus, GPL-3.0.“ und „MacGlass is an independent, unofficial project and is not affiliated with ShaderGlass.“
   - Keine Bilder, Icons, Handbücher oder Shader-Bibliotheken von mausimus übernehmen. Shader kommen direkt von libretro (`scripts/fetch-shaders.sh`).
-- **Releases:** `VERSION` auf `main` erhöhen und `release-notes/<version>.md` anlegen, dann baut GitHub Actions (`.github/workflows/build.yml`) die App und veröffentlicht „Version <version>“.
+- **Releases:** `VERSION` auf `main` erhöhen und `release-notes/<version>.md` anlegen, dann baut GitHub Actions (`.github/workflows/build.yml`) die App und legt „Version <version>“ als Entwurf an.
+- **Releases sind zuerst Entwürfe:** Der Release-Workflow legt jedes Release als Entwurf (Draft) an, nur für den Besitzer sichtbar. Er testet, und erst nach seinem OK wird veröffentlicht: `gh api -X PATCH repos/lumen-tools/macglass/releases/<id> -F draft=false -f make_latest=true` (setzt dabei den Tag). Nicht ohne OK veröffentlichen.
