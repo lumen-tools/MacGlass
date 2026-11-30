@@ -43,7 +43,7 @@ fragment float4 copy_fragment(VOut in [[stage_in]],
 // Bilinear Filter (footprint-averaging downscale, as in lumen-tools' DeckGlass):
 // when the captured image is scaled down to the shader input (Pixel Size), average the whole
 // screen area ("footprint") of each source pixel, centred on it, instead of reading a single point.
-// n x n bilinear taps (n = 2..8 depending on the scale) cover the footprint.
+// n x n bilinear taps (n = 2..8 depending on the scale) cover the footprint; at Pixel Size 1, one tap.
 fragment float4 footprint_fragment(VOut in [[stage_in]],
                                    texture2d<float> src [[texture(0)]],
                                    sampler smp [[sampler(0)]]) {
@@ -53,7 +53,8 @@ fragment float4 footprint_fragment(VOut in [[stage_in]],
     // footprint: captured pixels per shader-input pixel, per texture axis (rotation-safe)
     float2 fp = float2(abs(dfdx(uv.x)) + abs(dfdy(uv.x)), abs(dfdx(uv.y)) + abs(dfdy(uv.y))) * texSize;
     fp = max(fp, 1.0);
-    int n = clamp(int(ceil(max(fp.x, fp.y))), 2, 8); // taps per axis
+    // taps per axis; no downscale (Pixel Size 1): read each pixel as it is
+    int n = max(fp.x, fp.y) <= 1.001 ? 1 : clamp(int(ceil(max(fp.x, fp.y))), 2, 8);
     float2 stp = fp / float(n) / texSize;           // tap spacing in UV
 
     float4 acc = float4(0.0);

@@ -45,8 +45,10 @@ enum SelfTest {
         check(exCount > 0, "Extras library has presets (\(exCount))")
         let lolaCount = library.root.folders.first { $0.name == ShaderLibrary.lolaRetroName }?.allPresets().count ?? 0
         check(lolaCount >= 100, "Lola_Retro library has presets (\(lolaCount))")
-        check(library.root.folders.map(\.name) == ["RetroArch", "Retro_Crisis", "Lola_Retro", "Extras", "Imported"],
-              "browser shows RetroArch, Retro_Crisis, Lola_Retro, Extras and Imported")
+        let vibeCount = library.root.folders.first { $0.name == ShaderLibrary.crtVibeName }?.allPresets().count ?? 0
+        check(vibeCount == 13, "CRT_Vibe library has its 13 presets (\(vibeCount))")
+        check(library.root.folders.map(\.name) == ["RetroArch", "Retro_Crisis", "Lola_Retro", "CRT_Vibe", "Extras", "Imported"],
+              "browser shows RetroArch, Retro_Crisis, Lola_Retro, CRT_Vibe, Extras and Imported")
 
         // Path resolution: a custom preset pointing at RetroArch's shader folder.
         let custom = customRoot.appendingPathComponent("test")
@@ -127,7 +129,10 @@ enum SelfTest {
                                        "Extras/FakeHDR.slangp",
                                        "Lola_Retro/systems/curved/snes.slangp",
                                        "Lola_Retro/lite/systems/flat/playstation.slangp",
-                                       "Lola_Retro/super-lite/curved/consumer-tv-composite.slangp"]
+                                       "Lola_Retro/super-lite/curved/consumer-tv-composite.slangp",
+                                       "CRT_Vibe/grille-3d-modern.slangp",
+                                       "CRT_Vibe/notexture-any-game.slangp",
+                                       "CRT_Vibe/shadow-pixelart.slangp"]
             .compactMap { library.preset(forKey: $0) }
         let rc = library.root.folders.first { $0.name == ShaderLibrary.retroCrisisName }?.allPresets() ?? []
         required += rc.prefix(2)

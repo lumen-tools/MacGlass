@@ -4,6 +4,8 @@ RetroArch slang shaders over any Mac window or the whole desktop, in real time: 
 
 **Comes with [Lola Retro](https://github.com/zoran123456/lola-retro)** – a CRT shader that simulates the whole analog chain (console video encoder → cable → TV decoder → electron beam → phosphor mask → glass), with ready-made presets for every classic system and TV. Built in and ready to use, next to Retro Crisis and the full RetroArch library.
 
+**Also comes with CRT Vibe** – a CRT look for modern, high-resolution games (phosphor mask, glow and a gently curved screen that keep the game sharp), from the ReShade presets by Vilithos, ported to slang. Use it at Pixel Size x1.
+
 > **Unofficial:** MacGlass is not ShaderGlass and is not affiliated with or endorsed by ShaderGlass or its author mausimus. Please report MacGlass problems only here, never to ShaderGlass.
 
 ## Download
@@ -35,7 +37,7 @@ ScreenCaptureKit ─► preprocess (crop, Pixel Size, Bilinear Filter) ─► li
 
 ## Shaders
 
-Shader > Choose from Library... (⌘L) opens a browser with five top folders (as in ShaderGlass, imported shaders appear under **Imported**):
+Shader > Choose from Library... (⌘L) opens a browser with six top folders (as in ShaderGlass, imported shaders appear under **Imported**):
 
 - **RetroArch:** the current [libretro slang-shaders](https://github.com/libretro/slang-shaders), including Mega Bezel. HDR shaders, test patterns and source-only folders are hidden.
 - **Retro_Crisis:** the newest release of [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3).
@@ -44,6 +46,10 @@ Shader > Choose from Library... (⌘L) opens a browser with five top folders (as
   - **curved** and **flat:** the same by device (consumer TV on composite or SCART RGB, Trinitron, studio monitor, PC monitor, Amiga 1084S …).
   - **lite** and **super-lite:** the same presets, about two and three times as fast, for older Macs.
   - The HDR presets of Lola Retro are not included: they write HDR10 themselves, and MacGlass outputs SDR, so they would look grey and flat.
+- **CRT_Vibe:** the **CRT Vibe** presets by [Vilithos](https://www.youtube.com/watch?v=ImigqkNQC98), made for ReShade and ported to slang for MacGlass, WinGlass and DeckGlass (repo folder `crt-vibe/`). A CRT look for **modern games**: crt-royale's phosphor mask, halation and bloom, a gently curved screen, sharpening and soft glow – the game stays sharp and keeps its colors.
+  - Set **Pixel Size** to **x1** (without Adjust for Retina Scale): the presets work on the full picture, the mask is drawn on the screen's own pixels.
+  - **grille**, **slots** and **shadow** are the three mask types (aperture grille, slot mask, shadow mask); **3d-modern**, **3d-retro**, **2d-modern** and **pixelart** say which kind of game a preset is tuned for; **notexture-any-game** fits any game.
+  - Three effects of the originals could not be shipped because of their licenses (AmbientLight, dh_undither, KNN Denoise); CRT Vibe uses own replacements that were matched to them. Compared pixel by pixel with the original ReShade presets, the port differs on average by less than half a step of 255. Details in `crt-vibe/README.md`.
 - **Extras:** presets that come with MacGlass:
   - **FakeHDR:** a slang port of FakeHDR from [SweetFX](https://github.com/CeeJayDK/SweetFX) by CeeJay.dk (MIT). It mimics an HDR look – more depth and local contrast – without a depth buffer, for any game or app. It works at full resolution: set **Pixel Size** to **x1**. Sliders: Power, Radius 1, Radius 2 (stronger and brighter).
 - **Imported:** shaders imported in this session, as in ShaderGlass. Shader > Import custom... loads a `.slangp` or `.slang` from where it is; nothing is copied. Shader > Recent imports remembers the last 20 imports (entries that can no longer be loaded are removed), and profiles store the path. To get rid of an imported shader, just stop using it or delete the file yourself.
@@ -70,7 +76,7 @@ Global hotkeys (Processing > Global Hotkeys, changeable): ⌃⇧G Fullscreen, �
 
 **Pixel Size** sets how many captured pixels make up one pixel of the shader input. For example, a game shown at 3× needs x3. Besides the preset sizes, **Custom...** takes any value from 1 to 30 with up to two decimals (e.g. 4.65). With **Adjust for Retina Scale**, the size counts in points instead of pixels.
 
-**Bilinear Filter** (Processing): when the captured image is scaled down to the shader input, MacGlass averages the whole area ("footprint") of each source pixel instead of reading a single point. It does this with n × n bilinear taps, where n = 2…8 depending on the scale. On a picture the emulator scaled up without filtering, this gives the same result as "bilinear filtering in the emulator" and removes the mosaic pattern at non-integer pixel sizes. The shader chain itself is unchanged.
+**Bilinear Filter** (Processing): at Pixel Size x1 the picture is passed through unchanged. When the captured image is scaled down to the shader input, MacGlass averages the whole area ("footprint") of each source pixel instead of reading a single point. It does this with n × n bilinear taps, where n = 2…8 depending on the scale. On a picture the emulator scaled up without filtering, this gives the same result as "bilinear filtering in the emulator" and removes the mosaic pattern at non-integer pixel sizes. The shader chain itself is unchanged.
 
 ## Limitations
 
@@ -102,10 +108,11 @@ GitHub Actions (`.github/workflows/build.yml`) builds and tests every push on a 
 - [libretro slang-shaders](https://github.com/libretro/slang-shaders): the bundled RetroArch shaders, licensed by their respective authors (see each file).
 - [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3.0): the bundled Retro Crisis presets.
 - [Lola Retro](https://github.com/zoran123456/lola-retro) by Zoki (MIT): the bundled Lola Retro presets (without the HDR presets); license in the app's Licenses folder.
+- **CRT Vibe** presets by **Vilithos** (<https://www.youtube.com/watch?v=ImigqkNQC98>), ported to slang (unofficial, not affiliated with him). The port contains crt-royale-reshade by Alex Gunter / crt-royale by TroggleMonkey (GPL-2.0-or-later), LumaSharpen from SweetFX by CeeJay.dk (MIT), Dither and NeoBloom from FXShaders by Lucas Melo (MIT), Deband by Niklas Haas / JPulowski (MIT), Bessel_Bloom from Insane-Shaders by Lord of Lunacy (CC0) with parts of Kino/Bloom by Keijiro Takahashi (MIT), and own code (MIT); licenses in the app's Licenses folder (`CRT-Vibe-*`).
 - **FakeHDR** (Extras): from [SweetFX](https://github.com/CeeJayDK/SweetFX) by Christian Cann Schuldt Jensen ~ CeeJay.dk, MIT license (`extras/LICENSE-SweetFX.txt`, also in the app's Licenses folder). Ported to slang for MacGlass.
 - [DeckGlass](https://github.com/lumen-tools/DeckGlass) and [RetroVisor](https://github.com/dirkwhoffmann/RetroVisor) for ideas on the shader browser, path resolution and capture.
 
-Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis, Lola Retro or SweetFX. MacGlass was developed with the help of Claude (AI).
+Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis, Lola Retro, Vilithos (CRT Vibe) or SweetFX. MacGlass was developed with the help of Claude (AI).
 
 ## License
 

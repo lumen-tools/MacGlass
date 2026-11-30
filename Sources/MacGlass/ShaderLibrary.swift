@@ -51,6 +51,8 @@ final class ShaderLibrary {
     static let retroCrisisName = "Retro_Crisis"
     /// Lola Retro by Zoki (MIT), https://github.com/zoran123456/lola-retro, without the HDR presets.
     static let lolaRetroName = "Lola_Retro"
+    /// CRT Vibe by Vilithos, ported from ReShade to slang (repo folder crt-vibe/), for modern games at Pixel Size 1.
+    static let crtVibeName = "CRT_Vibe"
     /// Presets that come with MacGlass (repo folder extras/, e.g. FakeHDR).
     static let extrasName = "Extras"
     static let customName = "Imported" // as in ShaderGlass
@@ -66,6 +68,7 @@ final class ShaderLibrary {
     let retroArchRoot: URL
     let retroCrisisRoot: URL
     let lolaRetroRoot: URL
+    let crtVibeRoot: URL
     let extrasRoot: URL
     /// Imported shaders (Shader > Import custom...), shown in the "Imported" folder. Like ShaderGlass,
     /// MacGlass does not copy them: they are loaded from where they are.
@@ -99,6 +102,7 @@ final class ShaderLibrary {
         retroArchRoot = bundledRoot.appendingPathComponent("shaders_slang", isDirectory: true)
         retroCrisisRoot = bundledRoot.appendingPathComponent("rc/retro crisis", isDirectory: true)
         lolaRetroRoot = bundledRoot.appendingPathComponent("lola-retro", isDirectory: true)
+        crtVibeRoot = bundledRoot.appendingPathComponent("crt-vibe", isDirectory: true)
         extrasRoot = bundledRoot.appendingPathComponent("extras", isDirectory: true)
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
@@ -109,6 +113,7 @@ final class ShaderLibrary {
         [(ShaderLibrary.retroArchName, retroArchRoot),
          (ShaderLibrary.retroCrisisName, retroCrisisRoot),
          (ShaderLibrary.lolaRetroName, lolaRetroRoot),
+         (ShaderLibrary.crtVibeName, crtVibeRoot),
          (ShaderLibrary.extrasName, extrasRoot)]
     }
 

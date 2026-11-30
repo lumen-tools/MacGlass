@@ -60,6 +60,10 @@ cp "$TMP/lola/LICENSE" "$OUT/lola-retro/LICENSE"
 # Extras that come with MacGlass
 cp -R "$ROOT/extras" "$OUT/extras"
 
+# CRT Vibe (slang port of Vilithos' ReShade presets), from the repo folder crt-vibe/
+cp -R "$ROOT/crt-vibe" "$OUT/crt-vibe"
+rm -rf "$OUT/crt-vibe/tools"
+
 find "$OUT" \( -name '__MACOSX' -o -name '._*' -o -name '.DS_Store' \) -prune -exec rm -rf {} +
 cat > "$OUT/VERSIONS.txt" <<VERS
 libretro/slang-shaders $SLANG_COMMIT
@@ -67,7 +71,7 @@ $RC_REPO $TAG
 $LOLA_REPO $LOLA_COMMIT
 VERS
 cat "$OUT/VERSIONS.txt"
-echo "presets: RetroArch $(find "$OUT/shaders_slang" -name '*.slangp' | wc -l), Retro Crisis $(find "$OUT/rc" -name '*.slangp' | wc -l), Lola Retro $(find "$OUT/lola-retro" -name '*.slangp' | wc -l), Extras $(find "$OUT/extras" -name '*.slangp' | wc -l)"
+echo "presets: RetroArch $(find "$OUT/shaders_slang" -name '*.slangp' | wc -l), Retro Crisis $(find "$OUT/rc" -name '*.slangp' | wc -l), Lola Retro $(find "$OUT/lola-retro" -name '*.slangp' | wc -l), CRT Vibe $(find "$OUT/crt-vibe" -name '*.slangp' | wc -l), Extras $(find "$OUT/extras" -name '*.slangp' | wc -l)"
 rm -rf "$TMP"
 if [ "$(find "$OUT/rc" -name '*.slangp' | wc -l)" -eq 0 ]; then
   echo "error: no Retro Crisis presets found" >&2

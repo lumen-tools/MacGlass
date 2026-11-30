@@ -27,6 +27,9 @@ cp "$LIBRA"/LICENSE-librashader*.md "$APP/Contents/Resources/Licenses/"
 [ -f "$SHADERS/rc/LICENSE" ] && cp "$SHADERS/rc/LICENSE" "$APP/Contents/Resources/Licenses/LICENSE-RetroCrisis.txt"
 cp "$SHADERS/extras/LICENSE-SweetFX.txt" "$APP/Contents/Resources/Licenses/LICENSE-SweetFX-FakeHDR.txt"
 cp "$SHADERS/lola-retro/LICENSE" "$APP/Contents/Resources/Licenses/LICENSE-LolaRetro.txt"
+for f in "$SHADERS"/crt-vibe/licenses/*.txt; do
+  cp "$f" "$APP/Contents/Resources/Licenses/CRT-Vibe-$(basename "$f")"
+done
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 # Ad-hoc signature (no hardened runtime, so the bundled librashader.dylib can be loaded).
