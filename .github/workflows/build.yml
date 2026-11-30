@@ -44,7 +44,7 @@ jobs:
         if: steps.libra-cache.outputs.cache-hit != 'true'
         run: scripts/build-librashader.sh build/librashader
 
-      - name: Fetch shaders (libretro slang-shaders, Retro Crisis)
+      - name: Fetch shaders (libretro slang-shaders, Retro Crisis, Lola Retro)
         run: scripts/fetch-shaders.sh build/Shaders
         env:
           GH_TOKEN: ${{ github.token }}

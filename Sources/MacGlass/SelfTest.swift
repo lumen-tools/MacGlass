@@ -43,8 +43,10 @@ enum SelfTest {
         check(rcCount > 0, "Retro_Crisis library has presets (\(rcCount))")
         let exCount = library.root.folders.first { $0.name == ShaderLibrary.extrasName }?.allPresets().count ?? 0
         check(exCount > 0, "Extras library has presets (\(exCount))")
-        check(library.root.folders.map(\.name) == ["RetroArch", "Retro_Crisis", "Extras", "Imported"],
-              "browser shows RetroArch, Retro_Crisis, Extras and Imported")
+        let lolaCount = library.root.folders.first { $0.name == ShaderLibrary.lolaRetroName }?.allPresets().count ?? 0
+        check(lolaCount >= 100, "Lola_Retro library has presets (\(lolaCount))")
+        check(library.root.folders.map(\.name) == ["RetroArch", "Retro_Crisis", "Lola_Retro", "Extras", "Imported"],
+              "browser shows RetroArch, Retro_Crisis, Lola_Retro, Extras and Imported")
 
         // Path resolution: a custom preset pointing at RetroArch's shader folder.
         let custom = customRoot.appendingPathComponent("test")
@@ -120,7 +122,10 @@ enum SelfTest {
         let pattern = testPattern(device: device, width: 640, height: 480)
         var required: [PresetEntry] = ["RetroArch/crt/crt-geom.slangp", "RetroArch/crt/newpixie-crt.slangp",
                                        "RetroArch/crt/crt-geom-deluxe.slangp", "RetroArch/crt/crt-guest-advanced.slangp",
-                                       "Extras/FakeHDR.slangp"]
+                                       "Extras/FakeHDR.slangp",
+                                       "Lola_Retro/systems/curved/snes.slangp",
+                                       "Lola_Retro/lite/systems/flat/playstation.slangp",
+                                       "Lola_Retro/super-lite/curved/consumer-tv-composite.slangp"]
             .compactMap { library.preset(forKey: $0) }
         let rc = library.root.folders.first { $0.name == ShaderLibrary.retroCrisisName }?.allPresets() ?? []
         required += rc.prefix(2)

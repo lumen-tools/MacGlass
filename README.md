@@ -2,6 +2,8 @@
 
 RetroArch slang shaders over any Mac window or the whole desktop, in real time: CRT, scanlines, NTSC, handheld LCDs and more. It works for every game and emulator, not just inside RetroArch. MacGlass is an independent macOS app modelled on [ShaderGlass](https://github.com/mausimus/ShaderGlass) for Windows, built with Swift, Metal, ScreenCaptureKit and [librashader](https://github.com/SnowflakePowered/librashader).
 
+**Comes with [Lola Retro](https://github.com/zoran123456/lola-retro)** – a CRT shader that simulates the whole analog chain (console video encoder → cable → TV decoder → electron beam → phosphor mask → glass), with ready-made presets for every classic system and TV. Built in and ready to use, next to Retro Crisis and the full RetroArch library.
+
 > **Unofficial:** MacGlass is not ShaderGlass and is not affiliated with or endorsed by ShaderGlass or its author mausimus. Please report MacGlass problems only here, never to ShaderGlass.
 
 ## Download
@@ -33,10 +35,15 @@ ScreenCaptureKit ─► preprocess (crop, Pixel Size, Bilinear Filter) ─► li
 
 ## Shaders
 
-Shader > Choose from Library... (⌘L) opens a browser with four top folders (as in ShaderGlass, imported shaders appear under **Imported**):
+Shader > Choose from Library... (⌘L) opens a browser with five top folders (as in ShaderGlass, imported shaders appear under **Imported**):
 
 - **RetroArch:** the current [libretro slang-shaders](https://github.com/libretro/slang-shaders), including Mega Bezel. HDR shaders, test patterns and source-only folders are hidden.
 - **Retro_Crisis:** the newest release of [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3).
+- **Lola_Retro:** the [Lola Retro](https://github.com/zoran123456/lola-retro) presets by Zoki (MIT). Composite rainbow, dither blending, beam and phosphor mask – the whole CRT chain, not just scanlines.
+  - **systems/curved** and **systems/flat:** one preset per system (NES, SNES, Mega Drive, PlayStation, N64, Saturn, Dreamcast, PS2, GameCube, Amiga, DOS PC, Arcade …) with the TV most people had for it. Start here.
+  - **curved** and **flat:** the same by device (consumer TV on composite or SCART RGB, Trinitron, studio monitor, PC monitor, Amiga 1084S …).
+  - **lite** and **super-lite:** the same presets, about two and three times as fast, for older Macs.
+  - The HDR presets of Lola Retro are not included: they write HDR10 themselves, and MacGlass outputs SDR, so they would look grey and flat.
 - **Extras:** presets that come with MacGlass:
   - **FakeHDR:** a slang port of FakeHDR from [SweetFX](https://github.com/CeeJayDK/SweetFX) by CeeJay.dk (MIT). It mimics an HDR look – more depth and local contrast – without a depth buffer, for any game or app. It works at full resolution: set **Pixel Size** to **x1**. Sliders: Power, Radius 1, Radius 2 (stronger and brighter).
 - **Imported:** shaders imported in this session, as in ShaderGlass. Shader > Import custom... loads a `.slangp` or `.slang` from where it is; nothing is copied. Shader > Recent imports remembers the last 20 imports (entries that can no longer be loaded are removed), and profiles store the path. To get rid of an imported shader, just stop using it or delete the file yourself.
@@ -94,10 +101,11 @@ GitHub Actions (`.github/workflows/build.yml`) builds and tests every push on a 
 - [librashader C headers](https://github.com/SnowflakePowered/librashader) (MIT), in `Sources/LibraBridge/vendor`.
 - [libretro slang-shaders](https://github.com/libretro/slang-shaders): the bundled RetroArch shaders, licensed by their respective authors (see each file).
 - [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3.0): the bundled Retro Crisis presets.
+- [Lola Retro](https://github.com/zoran123456/lola-retro) by Zoki (MIT): the bundled Lola Retro presets (without the HDR presets); license in the app's Licenses folder.
 - **FakeHDR** (Extras): from [SweetFX](https://github.com/CeeJayDK/SweetFX) by Christian Cann Schuldt Jensen ~ CeeJay.dk, MIT license (`extras/LICENSE-SweetFX.txt`, also in the app's Licenses folder). Ported to slang for MacGlass.
 - [DeckGlass](https://github.com/lumen-tools/DeckGlass) and [RetroVisor](https://github.com/dirkwhoffmann/RetroVisor) for ideas on the shader browser, path resolution and capture.
 
-Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis or SweetFX. MacGlass was developed with the help of Claude (AI).
+Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis, Lola Retro or SweetFX. MacGlass was developed with the help of Claude (AI).
 
 ## License
 
