@@ -1,0 +1,22 @@
+name: Fullscreen experiment
+on:
+  push:
+    branches: [fs-experiment]
+jobs:
+  fs:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run
+        working-directory: tests/fullscreen
+        run: |
+          swiftc -O overlay.swift -o overlay
+          swiftc -O fsapp.swift -o fsapp
+          swiftc -O list.swift -o list
+          ./run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fs-out
+          path: tests/fullscreen/out
