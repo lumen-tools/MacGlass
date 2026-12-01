@@ -156,6 +156,25 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             options.input = .display(window.screen?.displayID ?? CGMainDisplayID())
         }
         start()
+        runTestActions()
+    }
+
+    /// CI only: MACGLASS_TEST_ACTIONS="pixel:3,default" runs menu actions in the live app, 2 s apart.
+    private func runTestActions() {
+        guard let list = ProcessInfo.processInfo.environment["MACGLASS_TEST_ACTIONS"] else { return }
+        for (n, action) in list.split(separator: ",").map(String.init).enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3 + 2 * Double(n)) { [weak self] in
+                guard let self else { return }
+                print("TEST action \(action)"); fflush(stdout)
+                if action.hasPrefix("pixel:"), let i = pixelSizes.firstIndex(where: { $0.mnemonic == action.dropFirst(6) }) {
+                    let item = NSMenuItem(); item.tag = i
+                    self.selectPixelSize(item)
+                } else if action == "default" {
+                    self.setDefaultProfile(nil)
+                }
+                print("TEST done \(action)"); fflush(stdout)
+            }
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
