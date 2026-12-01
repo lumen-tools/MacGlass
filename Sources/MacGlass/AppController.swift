@@ -184,7 +184,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    // The output window is a panel, and macOS does not count panels as windows here: it would quit
+    // MacGlass whenever a menu or an alert closes. Closing the output window quits instead (windowWillClose).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationWillTerminate(_ notification: Notification) {
         if rememberPosition, !fullscreen {
@@ -669,12 +671,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
 
     // MARK: - NSWindowDelegate
 
-    /// The output window is a panel; macOS may not count panels for "quit after the last window closed".
+    /// Closing the output window quits MacGlass (see applicationShouldTerminateAfterLastWindowClosed).
     func windowWillClose(_ notification: Notification) {
         guard (notification.object as? NSWindow) === window else { return }
-        DispatchQueue.main.async {
-            if !NSApp.windows.contains(where: { $0.isVisible }) { NSApp.terminate(nil) }
-        }
+        DispatchQueue.main.async { NSApp.terminate(nil) }
     }
 
     func windowDidMove(_ notification: Notification) {
