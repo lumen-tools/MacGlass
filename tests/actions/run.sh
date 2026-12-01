@@ -11,7 +11,7 @@ for mode in normal transparent; do
   rm -f "$PROFILE"
   if [ $mode = transparent ]; then printf 'Clone "0"\nTransparent "1"\nPixelSize "2"\n' > "$PROFILE"; else printf 'PixelSize "2"\n' > "$PROFILE"; fi
   echo "===== $mode"
-  MACGLASS_TEST_ACTIONS="pixel:3,default,pixel:4,default" "$APP/Contents/MacOS/MacGlass" & MG=$!
+  MACGLASS_TEST_ACTIONS="pixel:3,default,closewin,pixel:4,default" "$APP/Contents/MacOS/MacGlass" & MG=$!
   sleep 16
   if kill -0 $MG 2>/dev/null; then echo "PASS $mode: MacGlass still running"; kill $MG; else wait $MG; echo "FAIL $mode: MacGlass ended (exit $?)"; fail=1; fi
   sleep 2

@@ -171,6 +171,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
                     self.selectPixelSize(item)
                 } else if action == "default" {
                     self.setDefaultProfile(nil)
+                } else if action == "closewin" {
+                    // like a menu or an alert that closes: another window opens and closes
+                    let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: [.titled, .closable],
+                                     backing: .buffered, defer: false)
+                    w.isReleasedWhenClosed = false
+                    w.orderFront(nil)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { w.close() }
                 }
                 print("TEST done \(action)"); fflush(stdout)
             }
