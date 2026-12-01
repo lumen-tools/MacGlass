@@ -11,7 +11,7 @@ swiftc -O "$DIR/onscreen.swift" -o "$WORK/onscreen"
 PROFILE="$HOME/Library/Application Support/MacGlass/default.mgp"
 mkdir -p "$(dirname "$PROFILE")"
 [ -f "$PROFILE" ] && mv "$PROFILE" "$WORK/default.mgp.bak"
-printf 'Clone=0\nTransparent=1\n' > "$PROFILE"
+printf 'Clone "0"\nTransparent "1"\n' > "$PROFILE"
 "$APP/Contents/MacOS/MacGlass" > "$WORK/macglass.log" 2>&1 & MG=$!
 sleep 10
 echo "--- before fullscreen"; "$WORK/onscreen" | grep -E "MacGlass|fsapp"
