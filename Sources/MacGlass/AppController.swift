@@ -448,6 +448,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             style = [.titled, .closable, .miniaturizable, .resizable]
         }
         if scaleRetained { style.remove(.resizable) }
+        // Overlay modes: may stay on top of an app in fullscreen (see OutputWindow).
+        let overlay = fullscreen || clickThrough || options.transparent
+        if overlay { style.insert(.nonactivatingPanel) }
         if window.styleMask != style {
             let content = window.contentRect(forFrameRect: window.frame)
             window.styleMask = style
@@ -458,7 +461,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
         updateMousePassthrough()
         // A fullscreen app (e.g. a browser playing a video in fullscreen) gets its own Space.
         // Overlays must be allowed on every Space and next to fullscreen windows, or they stay behind.
-        let overlay = fullscreen || clickThrough || options.transparent
         let behavior: NSWindow.CollectionBehavior = overlay
             ? [.canJoinAllSpaces, .fullScreenAuxiliary, .fullScreenNone]
             : [.fullScreenNone, .managed]
@@ -640,6 +642,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
     }
 
     // MARK: - NSWindowDelegate
+
+    /// The output window is a panel; macOS may not count panels for "quit after the last window closed".
+    func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === window else { return }
+        DispatchQueue.main.async {
+            if !NSApp.windows.contains(where: { $0.isVisible }) { NSApp.terminate(nil) }
+        }
+    }
 
     func windowDidMove(_ notification: Notification) {
         updateRenderParams()

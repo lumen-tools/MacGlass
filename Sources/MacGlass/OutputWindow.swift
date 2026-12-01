@@ -61,9 +61,28 @@ final class OutputView: NSView {
     }
 }
 
-final class OutputWindow: NSWindow {
+/// A panel instead of a plain window: only a panel with `.nonactivatingPanel` can stay on top of
+/// another app in fullscreen (its own Space). MacGlass sets that flag in the overlay modes only,
+/// so the normal window mode behaves like an ordinary window.
+final class OutputWindow: NSPanel {
+    override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask,
+                  backing backingStoreType: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: style, backing: backingStoreType, defer: flag)
+        hidesOnDeactivate = false
+        isFloatingPanel = false
+        becomesKeyOnlyIfNeeded = false
+    }
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        // A click on the title bar of a non-activating panel should still bring MacGlass' menus.
+        if event.type == .leftMouseDown, styleMask.contains(.nonactivatingPanel), !NSApp.isActive {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        super.sendEvent(event)
+    }
 }
 
 /// Drives rendering from the display refresh (CVDisplayLink).

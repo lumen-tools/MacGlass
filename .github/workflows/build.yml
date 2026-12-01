@@ -55,6 +55,9 @@ jobs:
       - name: Self-test
         run: build/MacGlass.app/Contents/MacOS/MacGlass --selftest build/selftest
 
+      - name: Fullscreen overlay test
+        run: tests/fullscreen/run.sh build/MacGlass.app
+
       - name: Zip
         run: |
           cp build/Shaders/VERSIONS.txt build/SHADER-VERSIONS.txt
