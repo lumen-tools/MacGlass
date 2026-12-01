@@ -456,6 +456,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             }
         }
         updateMousePassthrough()
+        // A fullscreen app (e.g. a browser playing a video in fullscreen) gets its own Space.
+        // Overlays must be allowed on every Space and next to fullscreen windows, or they stay behind.
+        let overlay = fullscreen || clickThrough || options.transparent
+        let behavior: NSWindow.CollectionBehavior = overlay
+            ? [.canJoinAllSpaces, .fullScreenAuxiliary, .fullScreenNone]
+            : [.fullScreenNone, .managed]
+        if window.collectionBehavior != behavior { window.collectionBehavior = behavior }
         if fullscreen {
             window.level = .statusBar
         } else if clickThrough || options.transparent {
