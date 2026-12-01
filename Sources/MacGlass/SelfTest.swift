@@ -126,7 +126,7 @@ enum SelfTest {
         let pattern = testPattern(device: device, width: 640, height: 480)
         var required: [PresetEntry] = ["RetroArch/crt/crt-geom.slangp", "RetroArch/crt/newpixie-crt.slangp",
                                        "RetroArch/crt/crt-geom-deluxe.slangp", "RetroArch/crt/crt-guest-advanced.slangp",
-                                       "Extras/FakeHDR.slangp",
+                                       "Extras/FakeHDR.slangp", "Extras/MotionBlur.slangp",
                                        "Lola_Retro/systems/curved/snes.slangp",
                                        "Lola_Retro/lite/systems/flat/playstation.slangp",
                                        "Lola_Retro/super-lite/curved/consumer-tv-composite.slangp",

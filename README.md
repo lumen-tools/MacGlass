@@ -52,6 +52,8 @@ Shader > Choose from Library... (⌘L) opens a browser with six top folders (as 
   - Three effects of the originals could not be shipped because of their licenses (AmbientLight, dh_undither, KNN Denoise); CRT Vibe uses own replacements that were matched to them. Compared pixel by pixel with the original ReShade presets, the port differs on average by less than half a step of 255. Details in `crt-vibe/README.md`.
 - **Extras:** presets that come with MacGlass:
   - **FakeHDR:** a slang port of FakeHDR from [SweetFX](https://github.com/CeeJayDK/SweetFX) by CeeJay.dk (MIT). It mimics an HDR look – more depth and local contrast – without a depth buffer, for any game or app. It works at full resolution: set **Pixel Size** to **x1**. Sliders: Power, Radius 1, Radius 2 (stronger and brighter).
+  - **MotionBlur:** a slang port of Motion Blur from [CShade](https://github.com/papadanku/cshade) by papadanku (BSD-3-Clause). It makes 30 or 60 fps look smoother without adding frames: it estimates the motion between two frames (optical flow) and blurs moving parts along their motion, like the exposure of a film camera. Best for camera pans in 3D games; set **Pixel Size** to **x1**. Sliders: intensity (0.5 = film camera), direction, optical flow level (higher = smoother), temporal smoothing, keep static areas sharp, and debug views of the motion.
+    - Added for MacGlass, WinGlass and DeckGlass: HUD and text that do not move stay sharp, and a frame that arrives twice (game at 30 fps, screen at 60 Hz) keeps the blur instead of flickering. Small HUD boxes can still show slight ghosting at their edges.
 - **Imported:** shaders imported in this session, as in ShaderGlass. Shader > Import custom... loads a `.slangp` or `.slang` from where it is; nothing is copied. Shader > Recent imports remembers the last 20 imports (entries that can no longer be loaded are removed), and profiles store the path. To get rid of an imported shader, just stop using it or delete the file yourself.
 
 Presets that point to RetroArch's shader folder (`shaders_slang/...`), such as presets saved in RetroArch or by Retro Crisis, find those files in the bundled libretro shaders automatically. Windows paths and letter case are handled too.
@@ -109,10 +111,11 @@ GitHub Actions (`.github/workflows/build.yml`) builds and tests every push on a 
 - [Retro Crisis GDV-NTSC](https://github.com/RetroCrisis/Retro-Crisis-GDV-NTSC) (GPL-3.0): the bundled Retro Crisis presets.
 - [Lola Retro](https://github.com/zoran123456/lola-retro) by Zoki (MIT): the bundled Lola Retro presets (without the HDR presets); license in the app's Licenses folder.
 - **CRT Vibe** presets by **Vilithos** (<https://www.youtube.com/watch?v=ImigqkNQC98>), ported to slang (unofficial, not affiliated with him). The port contains crt-royale-reshade by Alex Gunter / crt-royale by TroggleMonkey (GPL-2.0-or-later), LumaSharpen from SweetFX by CeeJay.dk (MIT), Dither and NeoBloom from FXShaders by Lucas Melo (MIT), Deband by Niklas Haas / JPulowski (MIT), Bessel_Bloom from Insane-Shaders by Lord of Lunacy (CC0) with parts of Kino/Bloom by Keijiro Takahashi (MIT), and own code (MIT); licenses in the app's Licenses folder (`CRT-Vibe-*`).
+- **MotionBlur** (Extras): from [CShade](https://github.com/papadanku/cshade) by papadanku, BSD-3-Clause, with a box downsample by Imagination Technologies (MIT) (`extras/LICENSE-CShade.txt`, also in the app's Licenses folder). Ported to slang for MacGlass, WinGlass and DeckGlass.
 - **FakeHDR** (Extras): from [SweetFX](https://github.com/CeeJayDK/SweetFX) by Christian Cann Schuldt Jensen ~ CeeJay.dk, MIT license (`extras/LICENSE-SweetFX.txt`, also in the app's Licenses folder). Ported to slang for MacGlass.
 - [DeckGlass](https://github.com/lumen-tools/DeckGlass) and [RetroVisor](https://github.com/dirkwhoffmann/RetroVisor) for ideas on the shader browser, path resolution and capture.
 
-Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis, Lola Retro, Vilithos (CRT Vibe) or SweetFX. MacGlass was developed with the help of Claude (AI).
+Not affiliated with ShaderGlass, libretro, RetroArch, Retro Crisis, Lola Retro, Vilithos (CRT Vibe), SweetFX or CShade. MacGlass was developed with the help of Claude (AI).
 
 ## License
 
