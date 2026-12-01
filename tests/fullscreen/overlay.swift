@@ -1,23 +1,28 @@
 import AppKit
-// usage: overlay <variant>  A=NSWindow regular  B=NSPanel nonactivating regular  C=NSWindow accessory  D=NSPanel nonactivating accessory
-let v = CommandLine.arguments[1]
+// usage: overlay <panel 0/1> <nonactivating at init 0/1> <nonactivating added later 0/1> <activate self first 0/1> <titled first 0/1>
+let a = CommandLine.arguments.dropFirst().map { $0 == "1" }
+let (panel, nonInit, nonLater, activate, titled) = (a[0], a[1], a[2], a[3], a[4])
 let app = NSApplication.shared
-app.setActivationPolicy((v == "C" || v == "D") ? .accessory : .regular)
-let rect = NSRect(x: 100, y: 100, width: 400, height: 300)
-let w: NSWindow
-if v == "B" || v == "D" || v == "E" {
-    w = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel, .resizable], backing: .buffered, defer: false)
-    (w as! NSPanel).hidesOnDeactivate = false
-    (w as! NSPanel).isFloatingPanel = true
-} else {
-    w = NSWindow(contentRect: rect, styleMask: [.borderless, .resizable], backing: .buffered, defer: false)
+app.setActivationPolicy(.regular)
+final class P: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
 }
-w.title = "OVERLAY-\(v)"
+let rect = NSRect(x: 100, y: 100, width: 400, height: 300)
+var style: NSWindow.StyleMask = titled ? [.titled, .closable, .miniaturizable, .resizable] : [.borderless, .resizable]
+if nonInit { style.insert(.nonactivatingPanel) }
+let w: NSWindow = panel ? P(contentRect: rect, styleMask: style, backing: .buffered, defer: false)
+                        : NSWindow(contentRect: rect, styleMask: style, backing: .buffered, defer: false)
+if let p = w as? NSPanel { p.hidesOnDeactivate = false }
 w.backgroundColor = .red
 w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .fullScreenNone]
 w.level = .floating
-w.ignoresMouseEvents = true
-w.orderFrontRegardless()
-// like MacGlass' timer: reorder if needed
+w.makeKeyAndOrderFront(nil)
+if activate { app.activate(ignoringOtherApps: true) }
+DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+    if nonLater { w.styleMask = [.borderless, .resizable, .nonactivatingPanel] }
+    else if titled { w.styleMask = [.borderless, .resizable] }
+    w.ignoresMouseEvents = true
+}
 Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in if !w.isVisible { w.orderFront(nil) } }
 app.run()
